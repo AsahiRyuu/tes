@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Asahi — Nonton Anime Sub Indo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
+<style>
+/* ══════════════════════════════════════
+   VARIABEL & RESET
+══════════════════════════════════════ */
+:root{
+  --bg:#0a0a12;
+  --bg2:#0f0f1a;
+  --card:#141421;
+  --card2:#1a1a2a;
+  --card3:#1f1f32;
+  --ac:#6c5ce7;        /* ungu utama */
+  --ac2:#a29bfe;       /* ungu terang */
+  --hot:#e17055;       /* oranye */
+  --green:#00b894;     /* hijau sub indo */
+  --glow:rgba(108,92,231,.35);
+  --txt:#f0f0ff;
+  --txt2:#9090b8;
+  --txt3:#55557a;
+  --bdr:rgba(255,255,255,.07);
+  --r:12px;
+  --r2:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{height:100%;background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--ac);border-radius:2px}
+
+/* ══════════════════════════════════════
+   SPLASH SCREEN
+══════════════════════════════════════ */
+#splash{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .5s;
+}
+.splash-logo{
+  font-family:'Lexend',sans-serif;font-size:3rem;font-weight:900;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:2px;
+}
+.splash-sub{font-size:.82rem;color:var(--txt3);letter-spacing:1px}
+.splash-bar{width:120px;height:3px;background:var(--card2);border-radius:2px;overflow:hidden;margin-top:8px}
+.splash-prog{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:2px;animation:prog 1.5s ease forwards}
+@keyframes prog{from{width:0}to{width:100%}}
+
+/* ══════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════ */
+.topbar{
+  height:56px;flex-shrink:0;
+  background:rgba(10,10,18,.98);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;
+  padding:0 16px;gap:10px;
+  position:relative;z-index:200;
+}
+.logo{
+  font-family:'Lexend',sans-serif;font-size:1.4rem;font-weight:900;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:1px;cursor:pointer;flex-shrink:0;
+}
+.searchbar{
+  flex:1;max-width:400px;
+  display:flex;align-items:center;gap:8px;
+  background:var(--card2);
+  border:1.5px solid var(--bdr);
+  border-radius:50px;padding:0 14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.searchbar:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
+.searchbar input{
+  background:none;border:none;outline:none;
+  color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.85rem;width:100%;padding:10px 0;
+}
+.searchbar input::placeholder{color:var(--txt3)}
+.topnav{display:flex;gap:2px;margin-left:auto}
+.tnav{
+  font-size:.74rem;font-weight:700;
+  padding:7px 14px;border-radius:50px;
+  cursor:pointer;color:var(--txt2);
+  transition:all .2s;
+}
+.tnav:hover{color:var(--txt);background:var(--card2)}
+.tnav.on{color:#fff;background:var(--ac)}
+
+/* ══════════════════════════════════════
+   LAYOUT UTAMA
+══════════════════════════════════════ */
+.app-body{flex:1;display:flex;overflow:hidden;position:relative}
+
+/* ══════════════════════════════════════
+   HALAMAN (PAGES)
+══════════════════════════════════════ */
+.page{display:none;flex:1;overflow-y:auto;animation:pgIn .25s ease}
+.page.on{display:block}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-pad{padding:20px 18px 90px}
+
+/* ══════════════════════════════════════
+   HERO BANNER
+══════════════════════════════════════ */
+.hero{
+  position:relative;
+  height:340px;
+  border-radius:0 0 24px 24px;
+  overflow:hidden;
+  margin-bottom:24px;
+  cursor:pointer;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center 20%;
+  transition:transform .4s ease;
+}
+.hero:hover .hero-bg{transform:scale(1.04)}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,18,1) 0%,rgba(10,10,18,.7) 35%,rgba(10,10,18,.1) 100%)}
+.hero-grad2{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,18,.9) 30%,transparent)}
+.hero-c{position:absolute;bottom:0;left:0;padding:0 24px 28px;max-width:520px;z-index:2}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--hot);color:#fff;
+  font-size:.62rem;font-weight:800;
+  padding:3px 10px;border-radius:50px;
+  margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px;
+}
+.hero-ttl{
+  font-family:'Lexend',sans-serif;
+  font-size:clamp(1.4rem,4vw,2.2rem);
+  font-weight:900;line-height:1.15;
+  margin-bottom:8px;
+  text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+.hero-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.hero-tag{font-size:.67rem;font-weight:600;padding:2px 9px;border-radius:50px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.9)}
+.hero-desc{font-size:.8rem;color:rgba(240,240,255,.7);line-height:1.6;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--ac);color:#fff;border:none;
+  padding:11px 24px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.85rem;font-weight:700;border-radius:50px;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 20px var(--glow);
+}
+.hero-btn:active{transform:scale(.97)}
+
+/* ══════════════════════════════════════
+   SECTION
+══════════════════════════════════════ */
+.sec{margin-bottom:28px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-ttl{font-family:'Lexend',sans-serif;font-size:.95rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.sec-dot{width:6px;height:22px;background:var(--ac);border-radius:3px;flex-shrink:0;box-shadow:0 0 8px var(--glow)}
+
+/* ══════════════════════════════════════
+   GENRE PILLS
+══════════════════════════════════════ */
+.genre-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none}
+.genre-row::-webkit-scrollbar{display:none}
+.gpill{
+  flex-shrink:0;font-size:.72rem;font-weight:700;
+  padding:6px 16px;border-radius:50px;
+  border:1.5px solid var(--bdr);color:var(--txt2);
+  cursor:pointer;transition:all .2s;background:var(--card);
+  white-space:nowrap;
+}
+.gpill:hover,.gpill.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 0 12px var(--glow)}
+
+/* ══════════════════════════════════════
+   GRID KARTU ANIME
+══════════════════════════════════════ */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+
+/* ══════════════════════════════════════
+   KARTU ANIME
+══════════════════════════════════════ */
+.acard{
+  position:relative;border-radius:var(--r);overflow:hidden;
+  cursor:pointer;background:var(--card);
+  border:1.5px solid var(--bdr);
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.acard:hover,.acard:active{
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 14px var(--glow);
+  border-color:var(--ac);
+}
+.acard-img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;transition:filter .22s}
+.acard:hover .acard-img,.acard:active .acard-img{filter:brightness(.55)}
+.acard-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,18,1) 0%,rgba(10,10,18,.4) 45%,transparent 70%)}
+.acard-play{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  width:40px;height:40px;
+  background:var(--ac);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .18s;box-shadow:0 0 16px var(--glow);
+}
+.acard:hover .acard-play{transform:translate(-50%,-50%) scale(1)}
+.acard-body{position:absolute;bottom:0;left:0;right:0;padding:8px 9px}
+.acard-ttl{font-size:.73rem;font-weight:700;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acard-row{display:flex;align-items:center;gap:4px}
+.acard-sc{font-size:.63rem;font-weight:700;color:#ffd700}
+.acard-ep{font-size:.61rem;color:var(--txt2)}
+.acard-tp{font-size:.58rem;font-weight:800;background:var(--ac);color:#fff;padding:1px 5px;border-radius:3px;margin-left:auto}
+.acard-live{position:absolute;top:7px;left:7px;background:var(--hot);color:#fff;font-size:.57rem;font-weight:800;padding:2px 7px;border-radius:50px}
+.acard-sub{position:absolute;top:7px;right:7px;background:var(--green);color:#fff;font-size:.57rem;font-weight:800;padding:2px 7px;border-radius:50px}
+
+/* ══════════════════════════════════════
+   RANKING LIST
+══════════════════════════════════════ */
+.rlist{display:flex;flex-direction:column;gap:7px}
+.ritem{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border:1.5px solid var(--bdr);
+  border-radius:var(--r);padding:10px 13px;
+  cursor:pointer;transition:all .2s;
+}
+.ritem:hover,.ritem:active{border-color:var(--ac);background:var(--card2);transform:translateX(3px)}
+.rno{font-family:'Lexend',sans-serif;font-size:1.35rem;font-weight:900;color:var(--card3);min-width:34px;text-align:center}
+.ritem:nth-child(1) .rno{color:#ffd700;text-shadow:0 0 12px #ffd70060}
+.ritem:nth-child(2) .rno{color:#c0c0c0}
+.ritem:nth-child(3) .rno{color:#cd7f32}
+.rimg{width:40px;height:56px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.rdet{flex:1;min-width:0}
+.rttl{font-size:.82rem;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsub{font-size:.64rem;color:var(--txt2)}
+.rsc{font-size:.88rem;font-weight:800;color:#ffd700}
+
+/* ══════════════════════════════════════
+   HALAMAN DETAIL ANIME
+══════════════════════════════════════ */
+#pg-detail{padding:0 0 90px}
+.detail-hero{position:relative;height:260px;overflow:hidden}
+.detail-bg{position:absolute;inset:0;background-size:cover;background-position:center 20%;filter:brightness(.4) blur(2px)}
+.detail-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,rgba(10,10,18,.5) 100%)}
+.detail-top{position:absolute;top:12px;left:12px;z-index:10}
+.btn-back{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(0,0,0,.6);border:1px solid var(--bdr);
+  color:var(--txt);padding:7px 14px;border-radius:50px;
+  font-size:.78rem;font-weight:700;cursor:pointer;
+  backdrop-filter:blur(8px);transition:all .2s;
+}
+.btn-back:hover{background:rgba(0,0,0,.85)}
+.detail-poster-wrap{
+  position:absolute;bottom:-40px;left:20px;z-index:5;
+}
+.detail-poster{width:100px;height:145px;object-fit:cover;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.6);border:2px solid var(--bdr)}
+.detail-body{padding:52px 20px 0 140px;margin-bottom:16px}
+.detail-ttl{font-family:'Lexend',sans-serif;font-size:1.2rem;font-weight:900;margin-bottom:6px;line-height:1.25}
+.detail-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.dmeta{font-size:.67rem;font-weight:700;padding:3px 9px;border-radius:50px;background:var(--card2);border:1px solid var(--bdr);color:var(--txt2)}
+.dmeta.green{background:rgba(0,184,148,.15);border-color:var(--green);color:var(--green)}
+.detail-stats{display:flex;gap:0;background:var(--card);border-radius:var(--r);overflow:hidden;margin:16px 20px;border:1px solid var(--bdr)}
+.dstat{flex:1;text-align:center;padding:12px 6px;border-right:1px solid var(--bdr)}
+.dstat:last-child{border-right:none}
+.dstat-val{font-family:'Lexend',sans-serif;font-size:1rem;font-weight:900;color:var(--ac2);margin-bottom:2px}
+.dstat-lbl{font-size:.58rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px}
+.detail-syn{font-size:.8rem;color:var(--txt2);line-height:1.72;padding:0 20px;margin-bottom:16px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px;margin-bottom:20px}
+.dtag{font-size:.65rem;font-weight:600;padding:3px 9px;border-radius:50px;background:var(--card2);border:1px solid var(--bdr);color:var(--txt2)}
+
+/* TOMBOL TONTON */
+.btn-tonton-main{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--ac),#8b5cf6);
+  color:#fff;border:none;
+  margin:0 20px 20px;
+  padding:14px;border-radius:50px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:800;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 24px var(--glow);
+  width:calc(100% - 40px);
+}
+.btn-tonton-main:active{transform:scale(.97)}
+
+/* EPISODE GRID */
+.ep-section{padding:0 20px}
+.ep-sec-ttl{font-family:'Lexend',sans-serif;font-size:.9rem;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ep-filter{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ep-filter::-webkit-scrollbar{display:none}
+.epf-btn{flex-shrink:0;font-size:.7rem;font-weight:700;padding:5px 12px;border-radius:50px;border:1.5px solid var(--bdr);color:var(--txt2);cursor:pointer;transition:all .2s;background:var(--card)}
+.epf-btn.on,.epf-btn:hover{background:var(--ac);border-color:var(--ac);color:#fff}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-bottom:12px}
+.ep-num-btn{
+  background:var(--card2);border:1.5px solid var(--bdr);
+  border-radius:var(--r2);padding:10px 4px;
+  text-align:center;cursor:pointer;transition:all .2s;
+}
+.ep-num-btn:hover,.ep-num-btn:active{background:var(--ac);border-color:var(--ac);color:#fff}
+.ep-num-btn.on{background:linear-gradient(135deg,var(--ac),#8b5cf6);border-color:var(--ac);color:#fff;box-shadow:0 0 10px var(--glow)}
+.ep-num{font-size:.8rem;font-weight:800}
+.ep-sub-lbl{font-size:.55rem;color:var(--green);margin-top:1px;font-weight:700}
+.ep-num-btn.on .ep-sub-lbl{color:rgba(255,255,255,.7)}
+
+/* ══════════════════════════════════════
+   HALAMAN TONTON / PLAYER
+══════════════════════════════════════ */
+#pg-watch{padding:0 0 80px;background:var(--bg)}
+.player-sticky{position:sticky;top:0;z-index:100;background:#000}
+.player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+video#mainVid{width:100%;height:100%;display:block;background:#000}
+
+/* Loading overlay */
+.v-loading{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,.85);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+}
+.v-spin{width:40px;height:40px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--ac);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.v-loading-ttl{font-size:.82rem;color:rgba(255,255,255,.7);font-weight:600}
+.v-loading-sub{font-size:.7rem;color:rgba(255,255,255,.4)}
+
+/* Error overlay */
+.v-error{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;
+}
+.v-err-ico{font-size:2.2rem}
+.v-err-msg{font-size:.78rem;color:var(--txt2);line-height:1.6;max-width:300px}
+.v-err-btn{background:var(--ac);color:#fff;border:none;padding:9px 20px;border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;margin-top:4px}
+
+/* Info bawah player */
+.watch-info{padding:14px 18px 0}
+.watch-ttl{font-family:'Lexend',sans-serif;font-size:1rem;font-weight:900;margin-bottom:5px;line-height:1.3}
+.watch-ep-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.watch-ep-txt{font-size:.78rem;color:var(--txt2);font-weight:600}
+.badge-sub{background:var(--green);color:#fff;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:50px}
+.badge-src{background:var(--card3);color:var(--txt2);font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:50px}
+
+/* Tombol aksi di halaman tonton */
+.watch-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.wbtn{
+  display:flex;align-items:center;gap:5px;
+  background:var(--card2);border:1.5px solid var(--bdr);
+  color:var(--txt);padding:8px 14px;border-radius:50px;
+  font-size:.74rem;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.wbtn:hover,.wbtn:active{border-color:var(--ac);color:var(--ac)}
+.wbtn.prim{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 0 12px var(--glow)}
+.wbtn.prim:hover{filter:brightness(1.1)}
+
+/* Mini episode list di halaman tonton */
+.watch-eps-ttl{font-family:'Lexend',sans-serif;font-size:.85rem;font-weight:800;padding:0 18px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.watch-ep-scroll{display:flex;gap:8px;overflow-x:auto;padding:0 18px 8px;scrollbar-width:none}
+.watch-ep-scroll::-webkit-scrollbar{display:none}
+.wep-chip{
+  flex-shrink:0;
+  background:var(--card2);border:1.5px solid var(--bdr);
+  border-radius:var(--r2);padding:8px 12px;
+  cursor:pointer;transition:all .2s;text-align:center;min-width:52px;
+}
+.wep-chip:hover,.wep-chip:active{border-color:var(--ac);color:var(--ac)}
+.wep-chip.on{background:linear-gradient(135deg,var(--ac),#8b5cf6);border-color:var(--ac);color:#fff}
+.wep-chip-no{font-size:.78rem;font-weight:800}
+.wep-chip-lbl{font-size:.55rem;color:inherit;opacity:.7;font-weight:600}
+
+/* ══════════════════════════════════════
+   BOTTOM NAV
+══════════════════════════════════════ */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:rgba(10,10,18,.97);backdrop-filter:blur(20px);
+  border-top:1px solid var(--bdr);
+  padding:8px 0 env(safe-area-inset-bottom,8px);
+  display:none;
+}
+.bnav-row{display:flex;justify-content:space-around}
+.bnav-i{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 16px;cursor:pointer;
+  font-size:.6rem;font-weight:700;
+  color:var(--txt3);transition:color .2s;
+}
+.bnav-i.on{color:var(--ac)}
+.bnav-ico{font-size:1.25rem;line-height:1}
+
+/* LOADING DOTS */
+.ldots{display:flex;justify-content:center;align-items:center;padding:60px;gap:7px}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:ldotA .65s infinite alternate}
+.ldot:nth-child(2){animation-delay:.18s;background:var(--ac2)}
+.ldot:nth-child(3){animation-delay:.36s}
+@keyframes ldotA{from{transform:translateY(0);opacity:.3}to{transform:translateY(-12px);opacity:1}}
+
+.empty-state{text-align:center;padding:52px 20px;color:var(--txt2);font-size:.82rem;line-height:2}
+.es-ico{font-size:2.8rem;margin-bottom:8px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:76px;left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:var(--card3);border:1px solid var(--bdr);
+  color:var(--txt);padding:9px 18px;border-radius:50px;
+  font-size:.77rem;font-weight:700;
+  z-index:9999;opacity:0;transition:all .22s;
+  pointer-events:none;white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SETUP BANNER */
+.setup-banner{
+  background:rgba(108,92,231,.1);border:1.5px solid rgba(108,92,231,.25);
+  border-radius:var(--r);padding:14px 16px;margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;
+}
+.setup-banner:hover{background:rgba(108,92,231,.18)}
+.sb-ico{font-size:1.5rem}
+.sb-ttl{font-size:.82rem;font-weight:700;color:var(--ac2);margin-bottom:2px}
+.sb-sub{font-size:.72rem;color:var(--txt2)}
+.sb-arr{margin-left:auto;color:var(--ac2);font-size:1.2rem}
+
+/* SETUP PAGE */
+.setup-wrap{padding:20px 18px 90px}
+.setup-card{background:var(--card);border:1.5px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.setup-no{width:26px;height:26px;background:var(--ac);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;flex-shrink:0;color:#fff}
+.setup-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.setup-hd-ttl{font-family:'Lexend',sans-serif;font-size:.9rem;font-weight:800}
+.setup-txt{font-size:.78rem;color:var(--txt2);line-height:1.7;margin-bottom:10px}
+.setup-input{
+  width:100%;background:var(--card2);border:1.5px solid var(--bdr);
+  border-radius:var(--r2);padding:10px 14px;
+  color:var(--txt);font-family:monospace;font-size:.82rem;
+  outline:none;transition:border-color .2s;
+}
+.setup-input:focus{border-color:var(--ac)}
+.sbtn{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;border:none;padding:10px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;border-radius:50px;cursor:pointer;transition:all .2s;text-decoration:none;margin-top:10px}
+.sbtn:hover{filter:brightness(1.1)}
+.sbtn-out{display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--txt);border:1.5px solid var(--bdr);padding:10px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;border-radius:50px;cursor:pointer;transition:all .2s;text-decoration:none;margin-top:10px;margin-left:8px}
+.sbtn-out:hover{border-color:var(--ac);color:var(--ac)}
+code{background:var(--card3);color:var(--ac2);padding:2px 7px;border-radius:4px;font-family:monospace;font-size:.8rem}
+.info-box{background:rgba(108,92,231,.08);border:1px solid rgba(108,92,231,.2);border-radius:var(--r2);padding:10px 13px;font-size:.75rem;color:var(--ac2);line-height:1.65;margin-top:10px}
+.warn-box{background:rgba(225,112,85,.08);border:1px solid rgba(225,112,85,.2);border-radius:var(--r2);padding:10px 13px;font-size:.75rem;color:#e17055;line-height:1.65;margin-top:10px}
+.ok-box{background:rgba(0,184,148,.08);border:1px solid rgba(0,184,148,.2);border-radius:var(--r2);padding:10px 13px;font-size:.75rem;color:var(--green);line-height:1.65;margin-top:10px}
+.codeblock{background:var(--card3);border:1px solid var(--bdr);border-radius:var(--r2);padding:12px;font-family:monospace;font-size:.75rem;color:var(--ac2);line-height:1.8;overflow-x:auto;margin:10px 0;white-space:pre}
+
+/* RESPONSIVE */
+@media(min-width:641px){
+  .topnav{display:flex}
+  .bnav{display:none!important}
+}
+@media(max-width:640px){
+  .topnav{display:none}
+  .bnav{display:block}
+  .agrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px}
+  .hero{height:280px;border-radius:0 0 16px 16px}
+  .hero-ttl{font-size:1.3rem}
+  .hero-c{padding:0 16px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">朝日</div>
+  <div style="font-family:'Lexend',sans-serif;font-size:1.4rem;font-weight:900;color:var(--txt);letter-spacing:2px;margin-top:-10px">ASAHI</div>
+  <div class="splash-sub">Nonton Anime Sub Indo</div>
+  <div class="splash-bar"><div class="splash-prog"></div></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo" onclick="showPage('home')">朝日 Asahi</div>
+  <div class="searchbar">
+    <span style="color:var(--txt3);font-size:1rem;flex-shrink:0">🔍</span>
+    <input type="text" id="qInput" placeholder="Cari anime..." autocomplete="off">
+  </div>
+  <div class="topnav">
+    <div class="tnav on" id="tn-home" onclick="showPage('home')">Beranda</div>
+    <div class="tnav" id="tn-musim" onclick="showPage('musim')">Musim Ini</div>
+    <div class="tnav" id="tn-top" onclick="showPage('top')">Top Anime</div>
+    <div class="tnav" id="tn-setup" onclick="showPage('setup')">⚙ Server</div>
+  </div>
+</div>
+
+<div class="app-body">
+
+  <!-- ══ BERANDA ══ -->
+  <div class="page on" id="pg-home">
+    <div class="hero" id="heroBox" onclick="openHero()">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-grad"></div><div class="hero-grad2"></div>
+      <div class="hero-c">
+        <div class="hero-badge">🔥 Trending</div>
+        <div class="hero-ttl" id="heroTtl">Memuat...</div>
+        <div class="hero-meta" id="heroMeta"></div>
+        <div class="hero-desc" id="heroDesc">Mengambil data anime terbaru...</div>
+        <button class="hero-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          Tonton Sekarang
+        </button>
+      </div>
+    </div>
+    <div class="page-pad" style="padding-top:0">
+      <!-- Genre pills -->
+      <div class="genre-row" id="genreRow">
+        <div class="gpill on" data-g="" onclick="pickGenre(this,'')">Semua</div>
+        <div class="gpill" data-g="Action" onclick="pickGenre(this,'Action')">⚔ Action</div>
+        <div class="gpill" data-g="Romance" onclick="pickGenre(this,'Romance')">💕 Romance</div>
+        <div class="gpill" data-g="Comedy" onclick="pickGenre(this,'Comedy')">😂 Comedy</div>
+        <div class="gpill" data-g="Fantasy" onclick="pickGenre(this,'Fantasy')">🧙 Fantasy</div>
+        <div class="gpill" data-g="Horror" onclick="pickGenre(this,'Horror')">👻 Horror</div>
+        <div class="gpill" data-g="Sci-Fi" onclick="pickGenre(this,'Sci-Fi')">🚀 Sci-Fi</div>
+        <div class="gpill" data-g="Mystery" onclick="pickGenre(this,'Mystery')">🔍 Mystery</div>
+        <div class="gpill" data-g="Sports" onclick="pickGenre(this,'Sports')">⚽ Sports</div>
+        <div class="gpill" data-g="Slice of Life" onclick="pickGenre(this,'Slice of Life')">🌸 Slice of Life</div>
+        <div class="gpill" data-g="Supernatural" onclick="pickGenre(this,'Supernatural')">✨ Supernatural</div>
+        <div class="gpill" data-g="Drama" onclick="pickGenre(this,'Drama')">🎭 Drama</div>
+      </div>
+      <!-- Setup banner jika server belum diset -->
+      <div class="setup-banner" id="setupBanner" onclick="showPage('setup')" style="display:none">
+        <div class="sb-ico">⚙️</div>
+        <div>
+          <div class="sb-ttl">Setup Server untuk Streaming</div>
+          <div class="sb-sub">Klik di sini untuk aktifkan streaming video langsung</div>
+        </div>
+        <div class="sb-arr">›</div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><div class="sec-ttl"><div class="sec-dot"></div><span id="homeSecTtl">🔥 Trending Minggu Ini</span></div></div>
+        <div class="agrid" id="gHome">
+          <div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+        </div>
+      </div>
+      <div class="sec" id="secPopuler">
+        <div class="sec-h"><div class="sec-ttl"><div class="sec-dot"></div>⭐ Populer</div></div>
+        <div class="agrid" id="gPop">
+          <div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MUSIM INI ══ -->
+  <div class="page" id="pg-musim">
+    <div class="page-pad">
+      <div class="sec-h" style="margin-bottom:16px"><div class="sec-ttl"><div class="sec-dot"></div><span id="musimTtl">📅 Anime Musim Ini</span></div></div>
+      <div class="agrid" id="gMusim">
+        <div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOP ANIME ══ -->
+  <div class="page" id="pg-top">
+    <div class="page-pad">
+      <div class="sec-h" style="margin-bottom:16px"><div class="sec-ttl"><div class="sec-dot"></div>🏆 Top 30 Anime Sepanjang Masa</div></div>
+      <div class="rlist" id="gTop">
+        <div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARI ══ -->
+  <div class="page" id="pg-cari">
+    <div class="page-pad">
+      <div class="sec-h" style="margin-bottom:16px"><div class="sec-ttl"><div class="sec-dot"></div>🔍 Hasil Pencarian</div></div>
+      <div class="agrid" id="gCari">
+        <div class="empty-state"><div class="es-ico">🔍</div>Ketik nama anime di kolom pencarian...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DETAIL ANIME ══ -->
+  <div class="page" id="pg-detail">
+    <div class="detail-hero">
+      <div class="detail-bg" id="detailBg"></div>
+      <div class="detail-grad"></div>
+      <div class="detail-top">
+        <button class="btn-back" onclick="goBack()">‹ Kembali</button>
+      </div>
+      <div class="detail-poster-wrap">
+        <img class="detail-poster" id="detailPoster" src="" alt="">
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-ttl" id="detailTtl"></div>
+      <div class="detail-meta" id="detailMeta"></div>
+    </div>
+    <div class="detail-stats" id="detailStats"></div>
+    <div class="detail-syn" id="detailSyn"></div>
+    <div class="detail-tags" id="detailTags"></div>
+    <button class="btn-tonton-main" id="btnTontonMain" onclick="startWatchFromDetail()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+      Tonton — Sub Indo
+    </button>
+    <div class="ep-section">
+      <div class="ep-sec-ttl"><div class="sec-dot"></div>Daftar Episode</div>
+      <div class="ep-filter" id="epFilter"></div>
+      <div class="ep-grid" id="epGrid">
+        <div class="ldots" style="grid-column:1/-1"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HALAMAN TONTON ══ -->
+  <div class="page" id="pg-watch" style="padding:0 0 80px">
+    <div class="player-sticky">
+      <div class="player-wrap" id="playerWrap">
+        <video id="mainVid" controls playsinline webkit-playsinline x5-playsinline></video>
+        <div class="v-loading" id="vLoad">
+          <div class="v-spin"></div>
+          <div class="v-loading-ttl" id="vLoadTtl">Memuat video...</div>
+          <div class="v-loading-sub" id="vLoadSub">Menghubungi server...</div>
+        </div>
+        <div class="v-error" id="vErr" style="display:none">
+          <div class="v-err-ico">⚠️</div>
+          <div class="v-err-msg" id="vErrMsg">Gagal memuat video.</div>
+          <button class="v-err-btn" onclick="retryPlay()">🔄 Coba Lagi</button>
+          <button class="v-err-btn" style="background:var(--card2);color:var(--txt);margin-top:6px" onclick="showPage('setup')">⚙ Setup Server</button>
+        </div>
+      </div>
+    </div>
+    <div class="watch-info">
+      <div class="watch-ttl" id="watchTtl">—</div>
+      <div class="watch-ep-row">
+        <span class="watch-ep-txt" id="watchEpTxt">Episode 1</span>
+        <span class="badge-sub">SUB INDO</span>
+        <span class="badge-src" id="watchSrc">GogoAnime</span>
+      </div>
+      <div class="watch-btns">
+        <button class="wbtn" onclick="prevEp()">⏮ Sebelumnya</button>
+        <button class="wbtn" onclick="nextEp()">Berikutnya ⏭</button>
+        <button class="wbtn prim" onclick="goBack()">‹ Kembali</button>
+      </div>
+    </div>
+    <div class="watch-eps-ttl"><div class="sec-dot" style="width:4px;height:18px"></div>Episode Lainnya</div>
+    <div class="watch-ep-scroll" id="watchEpScroll"></div>
+  </div>
+
+  <!-- ══ SETUP ══ -->
+  <div class="page" id="pg-setup">
+    <div class="setup-wrap">
+      <div class="sec-h" style="margin-bottom:4px"><div class="sec-ttl"><div class="sec-dot"></div>⚙️ Setup Server Streaming</div></div>
+      <p style="font-size:.78rem;color:var(--txt2);margin-bottom:20px;line-height:1.6">Untuk streaming video langsung (seperti Wibuku), kamu perlu deploy <strong style="color:var(--txt)">Consumet API</strong> gratis ke Railway. Ikuti langkah berikut:</p>
+
+      <div class="setup-card">
+        <div class="setup-hd"><div class="setup-no">1</div><div class="setup-hd-ttl">Masukkan URL Server Kamu</div></div>
+        <div class="setup-txt">Setelah deploy (ikuti langkah 2), paste URL server di sini:</div>
+        <input class="setup-input" id="srvInput" type="text" placeholder="https://namamu.up.railway.app">
+        <button class="sbtn" onclick="testServer()">💾 Simpan & Test</button>
+        <div id="srvStatus" style="display:none"></div>
+      </div>
+
+      <div class="setup-card">
+        <div class="setup-hd"><div class="setup-no">2</div><div class="setup-hd-ttl">Deploy Consumet API (1 klik, gratis)</div></div>
+        <div class="setup-txt">Klik tombol di bawah → login GitHub → tunggu 2-3 menit → salin URL yang diberikan Railway:</div>
+        <a class="sbtn" href="https://railway.app/new/template?template=https://github.com/consumet/api.consumet.org" target="_blank">🚀 Deploy ke Railway (Gratis)</a>
+        <div class="info-box">Setelah deploy selesai, buka Settings → Domains → Generate Domain → salin URL-nya.</div>
+      </div>
+
+      <div class="setup-card">
+        <div class="setup-hd"><div class="setup-no">3</div><div class="setup-hd-ttl">Alternatif: Render.com</div></div>
+        <div class="setup-txt">Kalau Railway bermasalah, bisa pakai Render.com:</div>
+        <div class="codeblock">1. Buka render.com → New Web Service
+2. Repo: github.com/consumet/api.consumet.org  
+3. Build: npm install | Start: npm start
+4. Deploy → salin URL</div>
+        <a class="sbtn-out" href="https://render.com" target="_blank">🌐 Buka Render.com</a>
+      </div>
+
+      <div class="setup-card">
+        <div class="setup-hd"><div class="setup-no">4</div><div class="setup-hd-ttl">Cegah Server Tidur (Gratis)</div></div>
+        <div class="setup-txt">Server gratis tidur setelah 15 menit tidak dipakai. Pakai UptimeRobot untuk ping server tiap 5 menit:</div>
+        <a class="sbtn" href="https://uptimerobot.com" target="_blank">🤖 Buka UptimeRobot</a>
+        <div class="info-box">Daftar gratis → Add Monitor → HTTP → masukkan URL server kamu → interval 5 menit. Server akan selalu online!</div>
+      </div>
+
+      <div class="setup-card">
+        <div class="setup-hd"><div class="setup-no">5</div><div class="setup-hd-ttl">Test Server Kamu</div></div>
+        <div class="setup-txt">Buka URL ini di browser untuk test (ganti dengan URL kamu):</div>
+        <div class="codeblock" id="testUrl">https://SERVER/anime/gogoanime/one-piece</div>
+        <div class="warn-box">⚠️ Cold start: akses pertama mungkin lambat 10-20 detik. Setelah itu langsung cepat.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .app-body -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="bnav-row">
+    <div class="bnav-i on" id="bn-home" onclick="showPage('home')"><div class="bnav-ico">🏠</div>Beranda</div>
+    <div class="bnav-i" id="bn-musim" onclick="showPage('musim')"><div class="bnav-ico">📅</div>Musim</div>
+    <div class="bnav-i" id="bn-top" onclick="showPage('top')"><div class="bnav-ico">🏆</div>Top</div>
+    <div class="bnav-i" id="bn-cari" onclick="focusSearch()"><div class="bnav-ico">🔍</div>Cari</div>
+    <div class="bnav-i" id="bn-setup" onclick="showPage('setup')"><div class="bnav-ico">⚙️</div>Server</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ─── STATE ─── */
+let SERVER = localStorage.getItem('asahiServer') || '';
+let heroData = null;
+let currentAnime = null;   // anime yang sedang dibuka di detail/watch
+let currentEps = [];       // daftar episode dari consumet
+let activeEpIdx = 0;       // index episode yang sedang diputar
+let hlsObj = null;
+let prevPage = 'home';
+let loaded = { home: false, musim: false, top: false };
+let currentGenre = '';
+
+/* ─── INIT SPLASH ─── */
+setTimeout(() => {
+  document.getElementById('splash').style.opacity = '0';
+  setTimeout(() => document.getElementById('splash').style.display = 'none', 500);
+  init();
+}, 1600);
+
+function init() {
+  if (SERVER) {
+    document.getElementById('srvInput').value = SERVER;
+    document.getElementById('testUrl').textContent = SERVER + '/anime/gogoanime/one-piece';
+  } else {
+    document.getElementById('setupBanner').style.display = 'flex';
+  }
+  loadHome();
+}
+
+/* ══════════════════════════════════════
+   ANILIST API
+══════════════════════════════════════ */
+const AL = 'https://graphql.anilist.co';
+async function alQ(q, v={}) {
+  const r = await fetch(AL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body: JSON.stringify({query:q, variables:v})
+  });
+  if (!r.ok) throw new Error('AL HTTP '+r.status);
+  return r.json();
+}
+
+const GQL = {
+  TREND: `query($p:Int,$n:Int){Page(page:$p,perPage:$n){media(sort:TRENDING_DESC,type:ANIME,isAdult:false){id idMal title{romaji english}coverImage{large extraLarge}bannerImage averageScore episodes status format season seasonYear genres description(asHtml:false)popularity}}}`,
+  POP:   `query($p:Int,$n:Int){Page(page:$p,perPage:$n){media(sort:POPULARITY_DESC,type:ANIME,isAdult:false){id title{romaji english}coverImage{large}averageScore episodes status format seasonYear genres description(asHtml:false)popularity}}}`,
+  MUSIM: `query($s:MediaSeason,$y:Int,$p:Int,$n:Int){Page(page:$p,perPage:$n){media(season:$s,seasonYear:$y,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id title{romaji english}coverImage{large}bannerImage averageScore episodes status format season seasonYear genres description(asHtml:false)popularity}}}`,
+  TOP:   `query($p:Int,$n:Int){Page(page:$p,perPage:$n){media(sort:SCORE_DESC,type:ANIME,isAdult:false){id title{romaji english}coverImage{large}averageScore episodes status format seasonYear genres description(asHtml:false)popularity}}}`,
+  CARI:  `query($q:String,$p:Int,$n:Int){Page(page:$p,perPage:$n){media(search:$q,type:ANIME,isAdult:false,sort:POPULARITY_DESC){id title{romaji english}coverImage{large}bannerImage averageScore episodes status format season seasonYear genres description(asHtml:false)popularity}}}`,
+  GENRE: `query($g:String,$p:Int,$n:Int){Page(page:$p,perPage:$n){media(genre_in:[$g],type:ANIME,sort:POPULARITY_DESC,isAdult:false){id title{romaji english}coverImage{large}averageScore episodes status format seasonYear genres description(asHtml:false)popularity}}}`,
+};
+
+/* ══════════════════════════════════════
+   CONSUMET API
+══════════════════════════════════════ */
+async function consumet(path) {
+  if (!SERVER) throw new Error('NO_SERVER');
+  const r = await fetch(SERVER + path, {signal: AbortSignal.timeout(15000)});
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+async function searchGogo(title) {
+  const clean = title.replace(/[^a-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  return consumet(`/anime/gogoanime/${encodeURIComponent(clean)}`);
+}
+
+async function getGogoInfo(id) {
+  return consumet(`/anime/gogoanime/info/${encodeURIComponent(id)}`);
+}
+
+async function getGogoEpisode(epId) {
+  return consumet(`/anime/gogoanime/watch/${encodeURIComponent(epId)}`);
+}
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function ttl(m) { return m.title?.english || m.title?.romaji || 'Tanpa Judul'; }
+function ld(id) {
+  document.getElementById(id).innerHTML = `<div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>`;
+}
+function ldGrid(id) {
+  document.getElementById(id).innerHTML = `<div class="ldots" style="grid-column:1/-1"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>`;
+}
+function emptyState(msg='Tidak ada data.') { return `<div class="empty-state"><div class="es-ico">😶</div>${msg}</div>`; }
+function errorState(msg='Gagal memuat. Cek koneksi.') { return `<div class="empty-state"><div class="es-ico">⚠️</div>${msg}</div>`; }
+
+/* ══════════════════════════════════════
+   RENDER KARTU
+══════════════════════════════════════ */
+function renderCard(m) {
+  const j = ttl(m), img = m.coverImage?.large || '';
+  const sc = m.averageScore ? `⭐${(m.averageScore/10).toFixed(1)}` : '';
+  const ep = m.episodes ? `${m.episodes}ep` : (m.status==='RELEASING'?'Live':'');
+  const tp = (m.format||'').replace(/_/g,' ');
+  const enc = encodeURIComponent(JSON.stringify(m));
+  return `<div class="acard" onclick="openDetail(decodeURIComponent('${enc}'))">
+    ${m.status==='RELEASING'?'<div class="acard-live">Live</div>':''}
+    <div class="acard-sub">Sub Indo</div>
+    <img class="acard-img" src="${img}" loading="lazy" onerror="this.src='https://placehold.co/200x300/141421/55557a?text=?'" alt="${j}">
+    <div class="acard-ov"></div>
+    <div class="acard-play"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div>
+    <div class="acard-body">
+      <div class="acard-ttl">${j}</div>
+      <div class="acard-row">
+        ${sc?`<span class="acard-sc">${sc}</span>`:''}
+        ${ep?`<span class="acard-ep">${ep}</span>`:''}
+        ${tp?`<span class="acard-tp">${tp}</span>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════
+   LOAD DATA
+══════════════════════════════════════ */
+async function loadHome(genre='') {
+  if (loaded.home && genre===currentGenre) return;
+  currentGenre = genre;
+
+  if (!genre) {
+    document.getElementById('homeSecTtl').textContent = '🔥 Trending Minggu Ini';
+    document.getElementById('secPopuler').style.display = 'block';
+    ldGrid('gHome');
+    ldGrid('gPop');
+    try {
+      const [dt, dp] = await Promise.all([
+        alQ(GQL.TREND, {p:1,n:20}),
+        alQ(GQL.POP,   {p:1,n:16})
+      ]);
+      const tlist = dt?.data?.Page?.media||[];
+      const plist = dp?.data?.Page?.media||[];
+      if (tlist[0]) { heroData=tlist[0]; renderHero(tlist[0]); }
+      document.getElementById('gHome').innerHTML = tlist.map(renderCard).join('')||emptyState();
+      document.getElementById('gPop').innerHTML  = plist.map(renderCard).join('')||emptyState();
+      loaded.home = true;
+    } catch {
+      document.getElementById('gHome').innerHTML = errorState();
+      document.getElementById('gPop').innerHTML  = errorState();
+    }
+  } else {
+    document.getElementById('homeSecTtl').textContent = genre;
+    document.getElementById('secPopuler').style.display = 'none';
+    ldGrid('gHome');
+    try {
+      const d = await alQ(GQL.GENRE, {g:genre, p:1, n:24});
+      document.getElementById('gHome').innerHTML = (d?.data?.Page?.media||[]).map(renderCard).join('')||emptyState();
+    } catch {
+      document.getElementById('gHome').innerHTML = errorState();
+    }
+  }
+}
+
+async function loadMusim() {
+  if (loaded.musim) return;
+  const mo = new Date().getMonth(), y = new Date().getFullYear();
+  const sm = ['WINTER','WINTER','WINTER','SPRING','SPRING','SPRING','SUMMER','SUMMER','SUMMER','FALL','FALL','FALL'][mo];
+  const nm = {WINTER:'Winter ❄️',SPRING:'Spring 🌸',SUMMER:'Summer ☀️',FALL:'Fall 🍂'}[sm];
+  document.getElementById('musimTtl').textContent = `📅 Anime Musim ${nm} ${y}`;
+  ldGrid('gMusim');
+  try {
+    const d = await alQ(GQL.MUSIM, {s:sm, y, p:1, n:24});
+    document.getElementById('gMusim').innerHTML = (d?.data?.Page?.media||[]).map(renderCard).join('')||emptyState();
+    loaded.musim = true;
+  } catch { document.getElementById('gMusim').innerHTML = errorState(); }
+}
+
+async function loadTop() {
+  if (loaded.top) return;
+  ld('gTop');
+  try {
+    const d = await alQ(GQL.TOP, {p:1,n:30});
+    document.getElementById('gTop').innerHTML = (d?.data?.Page?.media||[]).map((m,i)=>{
+      const j=ttl(m), img=m.coverImage?.large||'';
+      const enc=encodeURIComponent(JSON.stringify(m));
+      return `<div class="ritem" onclick="openDetail(decodeURIComponent('${enc}'))">
+        <div class="rno">${i+1}</div>
+        <img class="rimg" src="${img}" onerror="this.src='https://placehold.co/40x56/141421/55557a?text=?'" alt="${j}">
+        <div class="rdet">
+          <div class="rttl">${j}</div>
+          <div class="rsub">${m.format||'—'} • ${m.episodes||'?'} Ep • ${m.seasonYear||'—'}</div>
+        </div>
+        ${m.averageScore?`<div class="rsc">⭐${(m.averageScore/10).toFixed(1)}</div>`:''}
+      </div>`;
+    }).join('')||emptyState();
+    loaded.top = true;
+  } catch { document.getElementById('gTop').innerHTML = errorState(); }
+}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+function renderHero(m) {
+  document.getElementById('heroTtl').textContent = ttl(m);
+  document.getElementById('heroDesc').textContent = (m.description||'').replace(/<[^>]+>/g,'').substring(0,180)+'...';
+  document.getElementById('heroMeta').innerHTML =
+    (m.averageScore?`<span class="hero-tag">⭐ ${(m.averageScore/10).toFixed(1)}</span>`:'')+
+    (m.genres||[]).slice(0,3).map(g=>`<span class="hero-tag">${g}</span>`).join('');
+  const bg = m.bannerImage || m.coverImage?.extraLarge;
+  if (bg) document.getElementById('heroBg').style.backgroundImage = `url('${bg}')`;
+}
+function openHero() { if(heroData) openDetail(JSON.stringify(heroData)); }
+
+/* ══════════════════════════════════════
+   HALAMAN DETAIL
+══════════════════════════════════════ */
+function openDetail(str) {
+  let m; try { m = typeof str==='string'?JSON.parse(str):str; } catch { return; }
+  currentAnime = m;
+  prevPage = document.querySelector('.page.on')?.id?.replace('pg-','') || 'home';
+
+  const j = ttl(m);
+  const bg = m.bannerImage || m.coverImage?.extraLarge || m.coverImage?.large;
+  document.getElementById('detailBg').style.backgroundImage = bg ? `url('${bg}')` : '';
+  document.getElementById('detailPoster').src = m.coverImage?.large || '';
+  document.getElementById('detailTtl').textContent = j;
+
+  document.getElementById('detailMeta').innerHTML =
+    (m.format?`<span class="dmeta">${m.format.replace(/_/g,' ')}</span>`:'')+
+    (m.seasonYear?`<span class="dmeta">${m.seasonYear}</span>`:'')+
+    (m.status==='RELEASING'?'<span class="dmeta green">▶ Sedang Tayang</span>':
+     m.status==='FINISHED'?'<span class="dmeta">✓ Tamat</span>':'');
+
+  document.getElementById('detailStats').innerHTML = `
+    <div class="dstat"><div class="dstat-val">${m.averageScore?(m.averageScore/10).toFixed(1):'—'}</div><div class="dstat-lbl">Skor</div></div>
+    <div class="dstat"><div class="dstat-val">${m.episodes||'?'}</div><div class="dstat-lbl">Episode</div></div>
+    <div class="dstat"><div class="dstat-val">${m.seasonYear||'—'}</div><div class="dstat-lbl">Tahun</div></div>
+    <div class="dstat"><div class="dstat-val">${m.popularity?(m.popularity/1000).toFixed(0)+'K':'—'}</div><div class="dstat-lbl">Fans</div></div>`;
+
+  document.getElementById('detailSyn').textContent =
+    (m.description||'').replace(/<[^>]+>/g,'')||'Tidak ada sinopsis.';
+
+  document.getElementById('detailTags').innerHTML =
+    (m.genres||[]).map(g=>`<span class="dtag">${g}</span>`).join('');
+
+  // Build episode list (placeholder berdasarkan jumlah episode dari AniList)
+  buildEpGrid(m.episodes || 12);
+
+  showPage('detail');
+}
+
+function buildEpGrid(total) {
+  const MAX = Math.min(total, 500);
+  const grid = document.getElementById('epGrid');
+
+  // Filter ranges
+  const filters = [];
+  for (let i=0; i<MAX; i+=50) {
+    const end = Math.min(i+50, MAX);
+    filters.push({label:`${i+1}-${end}`, start:i, end});
+  }
+
+  const filterEl = document.getElementById('epFilter');
+  if (filters.length > 1) {
+    filterEl.innerHTML = filters.map((f,i)=>`
+      <div class="epf-btn ${i===0?'on':''}" onclick="filterEpRange(this,${f.start},${f.end})">${f.label}</div>
+    `).join('');
+  } else {
+    filterEl.innerHTML = '';
+  }
+
+  renderEpRange(0, MAX);
+}
+
+function filterEpRange(el, start, end) {
+  document.querySelectorAll('.epf-btn').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+  renderEpRange(start, end);
+}
+
+function renderEpRange(start, end) {
+  const grid = document.getElementById('epGrid');
+  let html = '';
+  for (let i=start; i<end; i++) {
+    html += `<div class="ep-num-btn" id="epbtn-${i}" onclick="watchEpFromDetail(${i})">
+      <div class="ep-num">${i+1}</div>
+      <div class="ep-sub-lbl">Sub Indo</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function startWatchFromDetail() {
+  watchEpFromDetail(0);
+}
+
+/* ══════════════════════════════════════
+   TONTON — INTI STREAMING
+══════════════════════════════════════ */
+async function watchEpFromDetail(epIdx) {
+  if (!currentAnime) return;
+  activeEpIdx = epIdx;
+
+  // Update UI detail — highlight tombol ep
+  document.querySelectorAll('.ep-num-btn').forEach((e,i)=>e.classList.toggle('on',i===epIdx));
+
+  // Pindah ke halaman tonton
+  showPage('watch');
+  const j = ttl(currentAnime);
+  document.getElementById('watchTtl').textContent = j;
+
+  // Reset player
+  setVLoad(`Mencari "${j}"...`, 'Menghubungi server Consumet...');
+  document.getElementById('vErr').style.display = 'none';
+  document.getElementById('vLoad').style.display = 'flex';
+  document.getElementById('watchEpScroll').innerHTML = '';
+
+  if (!SERVER) {
+    setVErr('Server belum disetup! Pergi ke menu ⚙ Server untuk mengisi URL Consumet kamu.');
+    return;
+  }
+
+  try {
+    // 1. Cari anime di GogoAnime
+    setVLoad(`Mencari "${j}" di database...`, 'GogoAnime via Consumet API');
+    const hasil = await searchGogo(j);
+    if (!hasil?.results?.length) throw new Error('NOTFOUND');
+
+    // Ambil hasil paling relevan (cari yang judulnya paling mirip)
+    const gogoAnime = findBestMatch(hasil.results, j);
+
+    // 2. Ambil daftar episode
+    setVLoad('Mengambil daftar episode...', gogoAnime.title || gogoAnime.id);
+    const info = await getGogoInfo(gogoAnime.id);
+    currentEps = info?.episodes || [];
+
+    if (!currentEps.length) throw new Error('NOEPS');
+
+    // Render mini episode di halaman tonton
+    renderWatchEps();
+
+    // 3. Play episode yang dipilih (clamp ke range valid)
+    const targetIdx = Math.min(epIdx, currentEps.length - 1);
+    await playEp(targetIdx);
+
+  } catch (err) {
+    console.error('Watch error:', err);
+    if (err.message === 'NO_SERVER') {
+      setVErr('Server belum disetup. Pergi ke menu ⚙ Server.');
+    } else if (err.message === 'NOTFOUND') {
+      setVErr(`Anime "${j}" tidak ditemukan di database GogoAnime. Mungkin judulnya berbeda di sana.`);
+    } else if (err.message === 'NOEPS') {
+      setVErr('Daftar episode kosong. Anime mungkin belum tersedia.');
+    } else {
+      setVErr(`Gagal terhubung ke server.\n${err.message}`);
+    }
+  }
+}
+
+// Cari hasil pencarian yang paling mirip dengan judul
+function findBestMatch(results, title) {
+  const t = title.toLowerCase();
+  let best = results[0], bestScore = 0;
+  for (const r of results) {
+    const rt = (r.title||r.id||'').toLowerCase();
+    let score = 0;
+    if (rt === t) score = 100;
+    else if (rt.includes(t) || t.includes(rt)) score = 50;
+    else {
+      const words = t.split(' ');
+      for (const w of words) if (rt.includes(w)) score += 10;
+    }
+    if (score > bestScore) { bestScore = score; best = r; }
+  }
+  return best;
+}
+
+async function playEp(idx) {
+  if (idx < 0 || idx >= currentEps.length) return;
+  activeEpIdx = idx;
+  const ep = currentEps[idx];
+  const epNo = ep.number || (idx + 1);
+
+  document.getElementById('watchEpTxt').textContent = `Episode ${epNo} dari ${currentEps.length}`;
+  document.getElementById('watchSrc').textContent = 'GogoAnime';
+  document.getElementById('vLoad').style.display = 'flex';
+  document.getElementById('vErr').style.display = 'none';
+  setVLoad(`Memuat Episode ${epNo}...`, 'Mengambil link video...');
+
+  // Update highlight di scroll
+  document.querySelectorAll('.wep-chip').forEach((e,i)=>e.classList.toggle('on',i===idx));
+  document.querySelector('.wep-chip.on')?.scrollIntoView({inline:'center',behavior:'smooth'});
+
+  try {
+    const data = await getGogoEpisode(ep.id);
+    const sources = data?.sources || [];
+    if (!sources.length) throw new Error('NOSRC');
+
+    // Pilih kualitas terbaik
+    const src =
+      sources.find(s=>s.quality==='default') ||
+      sources.find(s=>s.quality==='1080p')   ||
+      sources.find(s=>s.quality==='720p')    ||
+      sources.find(s=>s.quality==='480p')    ||
+      sources[0];
+
+    loadVideo(src.url, data.headers || {});
+    toast(`▶ Episode ${epNo} diputar`);
+  } catch (err) {
+    console.error('PlayEp error:', err);
+    setVErr(err.message==='NOSRC' ? 'Tidak ada sumber video untuk episode ini.' : 'Gagal load episode: '+err.message);
+  }
+}
+
+/* ─── HLS VIDEO LOADER ─── */
+function loadVideo(url, headers={}) {
+  const vid = document.getElementById('mainVid');
+  if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
+
+  const isHLS = url.includes('.m3u8');
+
+  if (isHLS && Hls.isSupported()) {
+    hlsObj = new Hls({
+      enableWorker: true,
+      lowLatencyMode: true,
+      xhrSetup(xhr) {
+        if (headers?.Referer) xhr.setRequestHeader('Referer', headers.Referer);
+      }
+    });
+    hlsObj.loadSource(url);
+    hlsObj.attachMedia(vid);
+    hlsObj.on(Hls.Events.MANIFEST_PARSED, () => {
+      document.getElementById('vLoad').style.display = 'none';
+      vid.play().catch(()=>{});
+    });
+    hlsObj.on(Hls.Events.ERROR, (e, d) => {
+      if (d.fatal) setVErr('Gagal memutar video (HLS error: '+d.type+')');
+    });
+  } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+    // Safari native HLS
+    vid.src = url;
+    vid.onloadedmetadata = () => {
+      document.getElementById('vLoad').style.display = 'none';
+      vid.play().catch(()=>{});
+    };
+  } else {
+    // MP4 / direct
+    vid.src = url;
+    vid.oncanplay = () => {
+      document.getElementById('vLoad').style.display = 'none';
+      vid.play().catch(()=>{});
+    };
+    vid.onerror = () => setVErr('Format video tidak didukung browser ini.');
+  }
+}
+
+function retryPlay() { playEp(activeEpIdx); }
+function prevEp() { if (activeEpIdx > 0) playEp(activeEpIdx-1); }
+function nextEp() { if (activeEpIdx < currentEps.length-1) playEp(activeEpIdx+1); }
+
+/* ─── Render episode chips di halaman tonton ─── */
+function renderWatchEps() {
+  document.getElementById('watchEpScroll').innerHTML = currentEps.map((ep,i)=>{
+    const no = ep.number || (i+1);
+    return `<div class="wep-chip ${i===activeEpIdx?'on':''}" onclick="playEp(${i})">
+      <div class="wep-chip-no">${no}</div>
+      <div class="wep-chip-lbl">Sub Indo</div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── Player state helpers ─── */
+function setVLoad(ttl, sub='') {
+  document.getElementById('vLoad').style.display = 'flex';
+  document.getElementById('vLoadTtl').textContent = ttl;
+  document.getElementById('vLoadSub').textContent = sub;
+  document.getElementById('vErr').style.display = 'none';
+}
+function setVErr(msg) {
+  document.getElementById('vLoad').style.display = 'none';
+  document.getElementById('vErrMsg').textContent = msg;
+  document.getElementById('vErr').style.display = 'flex';
+}
+
+/* ══════════════════════════════════════
+   NAVIGASI HALAMAN
+══════════════════════════════════════ */
+const PAGES = ['home','musim','top','cari','detail','watch','setup'];
+
+function showPage(id) {
+  PAGES.forEach(p => {
+    document.getElementById('pg-'+p)?.classList.remove('on');
+    document.getElementById('tn-'+p)?.classList.remove('on');
+    document.getElementById('bn-'+p)?.classList.remove('on');
+  });
+  document.getElementById('pg-'+id)?.classList.add('on');
+  document.getElementById('tn-'+id)?.classList.add('on');
+  document.getElementById('bn-'+id)?.classList.add('on');
+
+  // Scroll ke atas
+  document.getElementById('pg-'+id)?.scrollTo({top:0});
+
+  if (id === 'musim' && !loaded.musim) loadMusim();
+  if (id === 'top'   && !loaded.top)   loadTop();
+}
+
+function goBack() {
+  if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
+  document.getElementById('mainVid').pause();
+  showPage(prevPage === 'detail' ? 'detail' : prevPage);
+}
+
+function focusSearch() {
+  showPage('cari');
+  document.getElementById('qInput').focus();
+}
+
+/* ══════════════════════════════════════
+   GENRE FILTER
+══════════════════════════════════════ */
+function pickGenre(el, genre) {
+  document.querySelectorAll('.gpill').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+  loaded.home = false;
+  loadHome(genre);
+}
+
+/* ══════════════════════════════════════
+   PENCARIAN
+══════════════════════════════════════ */
+let searchTimer;
+document.getElementById('qInput').addEventListener('input', function() {
+  clearTimeout(searchTimer);
+  if (this.value.trim().length < 2) return;
+  searchTimer = setTimeout(() => doSearch(this.value.trim()), 450);
+});
+document.getElementById('qInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim().length >= 2) doSearch(this.value.trim());
+});
+
+async function doSearch(q) {
+  showPage('cari');
+  document.getElementById('gCari').innerHTML = `<div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>`;
+  try {
+    const d = await alQ(GQL.CARI, {q, p:1, n:24});
+    const list = d?.data?.Page?.media || [];
+    document.getElementById('gCari').innerHTML = list.length
+      ? list.map(renderCard).join('')
+      : emptyState(`"${q}" tidak ditemukan.`);
+  } catch { document.getElementById('gCari').innerHTML = errorState(); }
+}
+
+/* ══════════════════════════════════════
+   SETUP SERVER
+══════════════════════════════════════ */
+async function testServer() {
+  const url = document.getElementById('srvInput').value.trim().replace(/\/$/,'');
+  if (!url) { toast('Masukkan URL server dulu!'); return; }
+
+  const statusEl = document.getElementById('srvStatus');
+  statusEl.style.display = 'block';
+  statusEl.className = 'info-box';
+  statusEl.innerHTML = '🔄 Menguji koneksi...';
+
+  try {
+    // Test dengan ping endpoint search
+    const r = await fetch(`${url}/anime/gogoanime/one-piece`, {
+      signal: AbortSignal.timeout(12000)
+    });
+
+    if (r.ok || r.status === 404) {
+      SERVER = url;
+      localStorage.setItem('asahiServer', url);
+      document.getElementById('testUrl').textContent = url + '/anime/gogoanime/one-piece';
+      document.getElementById('setupBanner').style.display = 'none';
+      statusEl.className = 'ok-box';
+      statusEl.innerHTML = '✅ <strong>Server berhasil terhubung!</strong> Sekarang kamu bisa streaming anime langsung. Kembali ke Beranda dan pilih anime!';
+      toast('✅ Server aktif! Siap streaming 🎉');
+    } else {
+      throw new Error('Status: ' + r.status);
+    }
+  } catch(e) {
+    statusEl.className = 'warn-box';
+    statusEl.innerHTML = `❌ <strong>Gagal konek.</strong> Pastikan URL benar dan server sudah running.<br><small>${e.message}</small>`;
+  }
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 2500);
+}
+</script>
+</body>
+</html>
